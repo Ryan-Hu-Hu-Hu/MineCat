@@ -163,8 +163,10 @@ def main():
         print(f"  {t:5s} blend weights tree/deep/comp = "
               f"{w['tree']:.3f}/{w['deep']:.3f}/{w['comp']:.3f}")
 
-    env = (environment_matrix(df, meta["ph_median"], meta["temp_median"]) if use_env.any()
-           else np.tile([meta["ph_median"], meta["temp_median"]], (len(df), 1)).astype(np.float32))
+    # Always the full 64-column encoding, even when no row carries conditions: the tree's
+    # env-aware stage is evaluated for every row and masked to `use_env` afterwards, so a
+    # narrower placeholder would fail the stage's feature count.
+    env = environment_matrix(df, meta["ph_median"], meta["temp_median"])
     X_tree = np.concatenate([load_feature(k, args.features) for k in TREE_BLOCKS], axis=1)
     X_comp = np.concatenate([load_feature(k, args.features) for k in COMP_BLOCKS], axis=1)
 

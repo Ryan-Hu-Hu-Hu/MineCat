@@ -142,15 +142,20 @@ def rbf_encode_scalar(values, centers, sigma):
 def environment_matrix(df, ph_fill=None, temp_fill=None):
     """(N, 64) radial-basis encoding of [pH, temperature degC].
 
-    Missing values are filled with the training-set medians before encoding. The tree's
-    environment-aware stage therefore takes 4,864 + 64 = 4,928 inputs.
+    Missing values, and absent `ph` / `temp_c` columns, are filled with the training-set
+    medians before encoding, so this always returns 64 columns. The tree's environment-aware
+    stage therefore takes 4,864 + 64 = 4,928 inputs. Callers must not substitute a
+    differently-shaped array when no row carries conditions: the stage is evaluated for every
+    row and only afterwards masked down to the rows that have them.
 
     Earlier releases returned (N, 2) raw scalars here. That encoding is superseded: the
     deployed tree uses this radial-basis encoding, matching the deep network. Weights trained
     against the old encoding are not compatible with this function.
     """
-    ph = df["ph"].to_numpy(dtype=np.float32)
-    tc = df["temp_c"].to_numpy(dtype=np.float32)
+    n = len(df)
+    absent = pd.Series([np.nan] * n, index=df.index)
+    ph = pd.to_numeric(df.get("ph", absent), errors="coerce").to_numpy(dtype=np.float32)
+    tc = pd.to_numeric(df.get("temp_c", absent), errors="coerce").to_numpy(dtype=np.float32)
     ph_fill = TRAIN_PH_MEDIAN if ph_fill is None else ph_fill
     temp_fill = TRAIN_TEMP_MEDIAN if temp_fill is None else temp_fill
     ph = np.where(np.isfinite(ph), ph, ph_fill).astype(np.float32)
