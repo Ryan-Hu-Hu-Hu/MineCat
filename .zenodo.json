@@ -1,0 +1,36 @@
+{
+  "title": "MineCat: multimodal prediction of enzyme kinetics across diverse protein sequences",
+  "upload_type": "software",
+  "description": "<p>Source code for MineCat, a model that predicts the enzyme kinetic parameters <em>K</em><sub>M</sub> (Michaelis constant) and <em>k</em><sub>cat</sub> (turnover number) for an enzyme-substrate pair, evaluated under a leakage-free split in which no enzyme family (MMseqs2 cluster at 40% sequence identity) is shared between training and test data.</p><p>MineCat blends three complementary views in log<sub>10</sub> space: a frozen-embedding Extremely Randomized Trees member with a pH/temperature stacking cascade, a multimodal deep network with bidirectional substrate-protein cross-attention and structure-reconstruction auxiliary decoders, and an identity-independent composition-descriptor member.</p><p>This record archives the source code. The fitted model weights and the out-of-fold predictions that regenerate every figure and table in the accompanying article are deposited as a separate record; see the related identifiers.</p>",
+  "creators": [
+    {
+      "name": "Hu, Ruei-En",
+      "affiliation": "Department of Chemical Engineering, National Cheng Kung University, Tainan 701, Taiwan",
+      "orcid": "0009-0007-3397-2067"
+    },
+    {
+      "name": "Lin, Yu-Chieh",
+      "affiliation": "Department of Chemical Engineering, National Cheng Kung University, Tainan 701, Taiwan",
+      "orcid": "0009-0009-1284-8045"
+    },
+    {
+      "name": "Ng, I-Son",
+      "affiliation": "Department of Chemical Engineering, National Cheng Kung University, Tainan 701, Taiwan",
+      "orcid": "0000-0003-1659-5814"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "enzyme kinetics prediction",
+    "multimodal deep learning",
+    "Michaelis constant",
+    "turnover number",
+    "mechanistic interpretability",
+    "enzyme design",
+    "5-aminolevulinate synthase",
+    "protein language model",
+    "MineCat"
+  ],
+  "language": "eng"
+}
