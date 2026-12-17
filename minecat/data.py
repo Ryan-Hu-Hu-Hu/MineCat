@@ -119,14 +119,44 @@ def cluster_splits(folds, n_folds=config.N_FOLDS, verbose=True):
     return splits
 
 
+# Gaussian radial-basis encoding of the two reaction conditions. These centres and widths are
+# the deep network's, and the tree uses the identical encoding so that both members read the
+# conditions the same way. 32 bins each, concatenated to 64 columns.
+PH_CENTERS = np.linspace(0.0, 14.0, 32, dtype=np.float32)
+PH_SIGMA = 0.5
+T_CENTERS = np.linspace(0.0, 100.0, 32, dtype=np.float32)
+T_SIGMA = 4.0
+
+# Training-set medians, used to fill a missing condition. They are the defaults rather than the
+# median of whatever rows happen to be passed in: the fitted forests expect the training-set
+# value, and a batch-dependent fill would make one row's prediction depend on the others.
+TRAIN_PH_MEDIAN = 7.5
+TRAIN_TEMP_MEDIAN = 30.0
+
+
+def rbf_encode_scalar(values, centers, sigma):
+    """(N,) -> (N, len(centers)) Gaussian radial-basis activations."""
+    return np.exp(-0.5 * ((values[:, None] - centers[None, :]) / sigma) ** 2)
+
+
 def environment_matrix(df, ph_fill=None, temp_fill=None):
-    """(N, 2) [pH, temperature degC] with missing values filled by the dataset medians."""
+    """(N, 64) radial-basis encoding of [pH, temperature degC].
+
+    Missing values are filled with the training-set medians before encoding. The tree's
+    environment-aware stage therefore takes 4,864 + 64 = 4,928 inputs.
+
+    Earlier releases returned (N, 2) raw scalars here. That encoding is superseded: the
+    deployed tree uses this radial-basis encoding, matching the deep network. Weights trained
+    against the old encoding are not compatible with this function.
+    """
     ph = df["ph"].to_numpy(dtype=np.float32)
     tc = df["temp_c"].to_numpy(dtype=np.float32)
-    ph_fill = np.nanmedian(ph) if ph_fill is None else ph_fill
-    temp_fill = np.nanmedian(tc) if temp_fill is None else temp_fill
-    return np.stack([np.where(np.isfinite(ph), ph, ph_fill),
-                     np.where(np.isfinite(tc), tc, temp_fill)], axis=1).astype(np.float32)
+    ph_fill = TRAIN_PH_MEDIAN if ph_fill is None else ph_fill
+    temp_fill = TRAIN_TEMP_MEDIAN if temp_fill is None else temp_fill
+    ph = np.where(np.isfinite(ph), ph, ph_fill).astype(np.float32)
+    tc = np.where(np.isfinite(tc), tc, temp_fill).astype(np.float32)
+    return np.concatenate([rbf_encode_scalar(ph, PH_CENTERS, PH_SIGMA),
+                           rbf_encode_scalar(tc, T_CENTERS, T_SIGMA)], axis=1).astype(np.float32)
 
 
 # ---------------------------------------------------------------------------

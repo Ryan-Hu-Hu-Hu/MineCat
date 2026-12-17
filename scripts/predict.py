@@ -22,13 +22,11 @@ deep pocket modality is masked.
 
 Blend weights (--blend, --blend-km, --blend-kcat) take a preset or an explicit
 "tree,deep,comp" triple:
-  internal  (default) the leave-one-fold-out weights of the cluster cross-validation;
-                      use for pairs from the same kind of source as the training corpus.
-  external            composition-heavy weights measured on four independent datasets,
-                      where the tree member's optimum collapses to 0 (+0.06 to +0.21 R2
-                      there). Use when the pairs come from a different curation pipeline.
-See minecat/ensemble.py for provenance. Sequence identity to the training set changes
-accuracy a great deal but not the optimal weights, so it does not select the preset.
+  internal  (default) the leave-one-fold-out weights of the cluster cross-validation. These
+                      apply to every input; there is no provenance-dependent preset.
+The composition-heavy "external" preset of earlier releases has been withdrawn and removed;
+see minecat/ensemble.py for what it claimed and why neither claim stands. Sequence identity
+to the training set changes accuracy a great deal but not the optimal weights.
 
 Expected weights layout (see weights/README.md):
     weights/deep/fold{0-9}.pt

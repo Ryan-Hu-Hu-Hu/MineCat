@@ -14,7 +14,7 @@ MineCat combines three complementary views, blended in log<sub>10</sub> space:
 | **MineCat (composition)** | Extremely Randomized Trees | identity-independent descriptors: AAC + CKSAAP + CTD (protein), MACCS + Morgan (substrate) |
 
 Blend weights (tree / deep / composition) are chosen leave-one-fold-out on the cluster
-split: K<sub>M</sub> 0.705 / 0.250 / 0.045 and k<sub>cat</sub> 0.565 / 0.265 / 0.170.
+split: K<sub>M</sub> 0.715 / 0.250 / 0.035 and k<sub>cat</sub> 0.595 / 0.255 / 0.150.
 
 ## Results (10-fold cluster cross-validation, 48,891 pairs)
 
@@ -22,8 +22,8 @@ Fold-mean test R<sup>2</sup> (SD over folds); full metrics in `results/` and Fig
 
 | Model | K<sub>M</sub> R<sup>2</sup> | k<sub>cat</sub> R<sup>2</sup> |
 |---|---|---|
-| **MineCat (ensemble)** | **0.411** (0.060) | **0.227** (0.049) |
-| MineCat (tree) | 0.406 (0.057) | 0.208 (0.045) |
+| **MineCat (ensemble)** | **0.412** (0.063) | **0.229** (0.052) |
+| MineCat (tree) | 0.407 (0.061) | 0.213 (0.051) |
 | MineCat (deep) | 0.364 (0.066) | 0.139 (0.078) |
 | MineCat (composition) | 0.313 (0.065) | 0.131 (0.042) |
 | EF-UniKP (best published predictor, retrained on the same folds) | 0.379 (0.059) | 0.189 (0.056) |
@@ -101,23 +101,29 @@ Rows with both pH and temperature use the condition-aware arm; other rows the co
 
 | value | tree / deep / composition | when to use |
 |---|---|---|
-| `internal` (default) | K<sub>M</sub> 0.705 / 0.250 / 0.045, k<sub>cat</sub> 0.565 / 0.265 / 0.170 | pairs from the same kind of source as the training corpus (BRENDA / SABIO-RK-style measurements featurized with these scripts) |
-| `external` | K<sub>M</sub> 0.00 / 0.30 / 0.70, k<sub>cat</sub> 0.00 / 0.35 / 0.65 | pairs from a different curation pipeline |
+| `internal` (default) | K<sub>M</sub> 0.715 / 0.250 / 0.035, k<sub>cat</sub> 0.595 / 0.255 / 0.150 | all inputs |
 | `"0.2,0.3,0.5"` | explicit, renormalized to sum to 1 | custom |
 
-The `external` preset is measured, not guessed: on four independent datasets (HXKm,
-CatPred40, IECata, EnzyExtract) the tree member's optimal weight collapses to 0.00 and
-composition takes 0.60-0.75, worth **+0.06 to +0.21 R<sup>2</sup>** over the internal weights.
-The cause is feature-distribution shift - a domain classifier separates internal from
-external pairs almost perfectly in the tree and deep feature spaces (AUC 0.91-0.98) but far
-less well for composition descriptors (AUC 0.62-0.87), which cannot encode protein identity.
+The deployed weights apply to every input regardless of provenance.
 
-**Sequence identity does not select the preset.** Identity to the training set strongly
-affects *accuracy* (K<sub>M</sub> R<sup>2</sup> ~0.49 at >=40% global identity, ~0.35 below 10%), but not the
+> **Withdrawn.** An earlier release also offered a composition-heavy `external` preset
+> (K<sub>M</sub> 0.00 / 0.30 / 0.70), on the grounds that the tree member's optimal weight
+> collapsed to 0.00 on independent datasets and that a domain classifier separated internal
+> from external pairs far better in the tree and deep feature spaces than in the composition
+> space. **Neither holds.** Refitting per dataset gives a tree weight of 0.70 on HXKm and
+> 0.00 on CatPred40 only, not 0.00 throughout. And the separations were inflated by a
+> substrate-notation mismatch: the external collections record substrates in RDKit-canonical
+> notation with stereochemistry while the training corpus uses a Kekule, stereochemistry-free
+> convention, so every string-based substrate encoder was scored on inputs it was not trained
+> to read. After correcting the notation, the tree's separation on EnzyExtract falls from
+> 0.973 to 0.646, against 0.634 for composition. The preset has been removed and
+> `--blend external` now raises an error explaining why.
+
+**Sequence identity does not select the weights.** Identity to the training set strongly
+affects *accuracy* (K<sub>M</sub> R<sup>2</sup> 0.416 at >=40% global identity, 0.350 below 10%), but not the
 optimal *weights*: refitting them per identity bin inside the cluster split changes R<sup>2</sup> by
 -0.017 to +0.006 (mean -0.002, i.e. no gain), and the composition weight shows no trend with
-identity. On external data the composition-heavy optimum likewise holds at every novelty
-decile rather than ramping in. Reproduce with:
+identity. Reproduce with:
 
 ```bash
 python scripts/analysis/blend_weight_sensitivity.py
