@@ -153,9 +153,19 @@ All paths can be redirected with `MINECAT_DATASET`, `MINECAT_FEATURES`, `MINECAT
 and OpenEnzymeDB predictor datasets (which derive from BRENDA and SABIO-RK), with reaction
 conditions and the 10 cluster folds; see `data/README.md`.
 
+## Deposited weights and source data
+
+The fitted weights of all three members, and the out-of-fold predictions that regenerate every
+figure and table in the article, are deposited at Zenodo under DOI **[TO BE ASSIGNED]**. See
+`weights/README.md` for the layout and for which files are gzipped.
+
+Reproducing the article's numbers needs only the deposited predictions, not the weights; the
+weights are there so that MineCat can be run on new enzymes without retraining.
+
 ## Citation
 
-If you use MineCat, please cite the accompanying article (citation to be added on publication).
+If you use MineCat, please cite the accompanying article (citation to be added on publication)
+and the Zenodo deposit.
 
 ## License
 
